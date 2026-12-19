@@ -1,0 +1,12 @@
+package("xmake-rules")
+    set_homepage("https://github.com/LeviRuntime/xmake-rules")
+    set_description("SDK and native mod packaging rules for LeviRuntime")
+    set_license("GPL-3.0")
+    set_kind("binary")
+    add_urls("https://github.com/LeviRuntime/xmake-rules/archive/refs/tags/v$(version).tar.gz")
+    add_versionfiles("versions.txt")
+
+    on_install(function(package)
+        os.cp("rules/*.lua", package:installdir("rules"))
+        os.cp("modules", package:installdir())
+    end)

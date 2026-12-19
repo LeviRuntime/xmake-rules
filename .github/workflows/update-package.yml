@@ -1,0 +1,40 @@
+name: Update xmake package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-xmake-package
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'workflow_dispatch' || github.event.created)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Checkout xmake package repository
+        uses: actions/checkout@v7
+        with:
+          repository: LeviRuntime/xmake-repo
+          token: ${{ secrets.XMAKE_REPO_TOKEN }}
+          persist-credentials: true
+          path: build/xmake-repo
+
+      - name: Update and push package
+        env:
+          PACKAGE_TAG: ${{ github.ref_name }}
+        run: python scripts/update_package.py --repository build/xmake-repo --commit
